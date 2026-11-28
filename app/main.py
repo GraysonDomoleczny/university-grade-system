@@ -64,6 +64,7 @@ def get_root():
     return FileResponse("app/templates/index.html")
 
 
+# _________________________STUDENT ENDPOINTS_________________________
 @app.get("/students")
 def get_students(
     sort_order_student: str = "asc",
@@ -250,6 +251,7 @@ def update_student(student: StudentUpdate, student_id: str, db=Depends(get_db)):
     db.commit()
 
 
+# _________________________COURSE ENDPOINTS_________________________
 @app.get("/courses")
 def get_courses(db=Depends(get_db)):
     courses = db.query(DBCourse).order_by(DBCourse.course_name.asc()).all()
@@ -312,6 +314,7 @@ def update_course(course: Course, course_id: str, db=Depends(get_db)):
     db.commit()
 
 
+# _________________________ENROLLMENT ENDPOINTS_________________________
 @app.post("/enrollments", status_code=status.HTTP_201_CREATED)
 def create_enrollment(enrollment: Enrollment, db=Depends(get_db)):
     student_id = enrollment.student_id.strip()
@@ -394,6 +397,7 @@ def update_grade(
     db.commit()
 
 
+# _________________________COURSE SUMMARY ENDPOINT_________________________
 @app.get("/courses/summary")
 def get_course_summary(db=Depends(get_db)):
     enrollments = db.query(DBEnrollment).all()

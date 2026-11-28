@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		return `F - ${formattedGrade}%`;
 	}
 
-	// _________________________Student elements_________________________
+	// _________________________STUDENT MANAGEMENT ELEMENTS_________________________
 	const studentCreateForm = document.getElementById("studentCreateForm");
 	const studentCreateName = document.getElementById("studentCreateName");
 	const studentCreateEmail = document.getElementById("studentCreateEmail");
@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const studentPatchEmail = document.getElementById("studentPatchEmail");
 	const studentPatchMessage = document.getElementById("studentPatchMessage");
 
-	// _________________________Course elements_________________________
+	// _________________________COURSE MANAGEMENT ELEMENTS_________________________
 	const courseCreateForm = document.getElementById("courseCreateForm");
 	const courseCreateName = document.getElementById("courseCreateName");
 	const courseCreateMessage = document.getElementById("courseCreateMessage");
@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const coursePatchName = document.getElementById("coursePatchName");
 	const coursePatchMessage = document.getElementById("coursePatchMessage");
 
-	// _________________________Enrollment elements_________________________
+	// _________________________ENROLLMENT MANAGEMENT ELEMENTS_________________________
 	const enrollmentCreateForm = document.getElementById(
 		"enrollmentCreateForm",
 	);
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"enrollmentPatchMessage",
 	);
 
-	// _________________________Display_________________________
+	// _________________________STUDENT SEARCH AND FILTERING ELEMENTS_________________________
 	const searchForm = document.getElementById("searchForm");
 	const sortOrderStudent = document.getElementById("sortOrderStudent");
 	const searchInputStudent = document.getElementById("searchInputStudent");
@@ -124,6 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const loadStudentsList = document.getElementById("loadStudentsList");
 	const loadStudentsMessage = document.getElementById("loadStudentsMessage");
 
+	// _________________________COURSE SUMMARY ELEMENTS_________________________
 	const summaryCountGrades = document.getElementById("summaryCountGrades");
 	const summaryAverageGrade = document.getElementById("summaryAverageGrade");
 	const summaryGradeDistribution = document.getElementById(
@@ -147,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	});
 
-	// _________________________Student endpoints_________________________
+	// _________________________STUDENT MANAGEMENT_________________________
 	studentCreateForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
@@ -287,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		);
 	});
 
-	// _________________________Course endpoints_________________________
+	// _________________________COURSE MANAGEMENT_________________________
 	courseCreateForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
@@ -404,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		);
 	});
 
-	// _________________________Enrollment endpoints_________________________
+	// _________________________ENROLLMENT MANAGEMENT_________________________
 	enrollmentCreateForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
@@ -584,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		);
 	});
 
-	// _________________________Populate data_________________________
+	// _________________________STUDENT SEARCH AND FILTERING_________________________
 	searchForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
@@ -665,6 +666,38 @@ document.addEventListener("DOMContentLoaded", () => {
 		);
 	}
 
+	// _________________________COURSE SUMMARY_________________________
+	async function loadCourseSummary() {
+		const response = await sendRequest("/courses/summary");
+		const courseSummary = await response.json();
+
+		if (response.ok) {
+			summaryGradeDistribution.innerHTML = "";
+
+			summaryCountGrades.textContent = `Total Graded Enrollments: ${courseSummary.count_grades}`;
+
+			summaryAverageGrade.textContent =
+				courseSummary.average_grade === null
+					? "N/A"
+					: `Average Grade: ${getLetterGrade(courseSummary.average_grade)}`;
+
+			courseSummary.grade_distribution.forEach((grade) => {
+				const li = document.createElement("li");
+				li.textContent = grade;
+				summaryGradeDistribution.appendChild(li);
+			});
+		}
+
+		displayMessage(
+			summaryMessage,
+			response.ok
+				? "Successfully loaded course summary."
+				: "Failed to load course summary.",
+			response.ok,
+		);
+	}
+
+	// # _________________________POPULATE SELECTS_________________________
 	async function populateSelects() {
 		const studentResponse = await sendRequest("/students");
 		const students = await studentResponse.json();
@@ -701,37 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
-	async function loadCourseSummary() {
-		const response = await sendRequest("/courses/summary");
-		const courseSummary = await response.json();
-
-		if (response.ok) {
-			summaryGradeDistribution.innerHTML = "";
-
-			summaryCountGrades.textContent = `Total Graded Enrollments: ${courseSummary.count_grades}`;
-
-			summaryAverageGrade.textContent =
-				courseSummary.average_grade === null
-					? "N/A"
-					: `Average Grade: ${getLetterGrade(courseSummary.average_grade)}`;
-
-			courseSummary.grade_distribution.forEach((grade) => {
-				const li = document.createElement("li");
-				li.textContent = grade;
-				summaryGradeDistribution.appendChild(li);
-			});
-		}
-
-		displayMessage(
-			summaryMessage,
-			response.ok
-				? "Successfully loaded course summary."
-				: "Failed to load course summary.",
-			response.ok,
-		);
-	}
-
 	loadStudents("asc", "", "", "all", "");
-	populateSelects();
 	loadCourseSummary();
+	populateSelects();
 });

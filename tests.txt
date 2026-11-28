@@ -188,5 +188,8 @@ Final review
 [X] No browser console errors.
 [X] No backend errors or tracebacks.
 [X] No unintended database records or duplicate data.
-[ ] CSS layout is clean and consistent.
+[X] CSS layout is clean and consistent.
+[X] Requirements file is created.
+[ ] README is created and thoroughly explains how to setup and run the program.
+[ ] Test downloading program and setting up through README and requirements.txt.
 [ ] Application is ready for submission.
